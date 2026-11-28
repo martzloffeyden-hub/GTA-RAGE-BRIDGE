@@ -1,0 +1,7 @@
+{ "name": "Rage Bridge V", "version": "1.0.0",
+  "assemblies": [ { "name": "RageBridge", "target": "library", "sources": ["src/*/*.cs"],
+                    "refs": ["ScriptHookVDotNet3.dll"], "extra": ["/unsafe", "/r:Microsoft.CSharp.dll"] } ],
+  "tests": [],
+  "script_types": [ { "assembly": "RageBridge", "type": "RageBridge.Host" } ],
+  "package": { "scripts/RageBridge.dll": "build/RageBridge.dll", "scripts/RageBridge/RageBridge.ini": "RageBridge.ini" },
+  "runtime_files": ["RageBridge.log"] }

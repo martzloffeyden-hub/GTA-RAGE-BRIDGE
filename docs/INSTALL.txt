@@ -1,0 +1,30 @@
+Rage Bridge V 1.0.0 - install
+
+Run unmodified LSPDFR callout plugins in story mode, without RAGE Plugin Hook
+
+REQUIREMENTS (GTA V Legacy, story mode)
+  - ScriptHookVDotNet 3 3.7.0 nightly (built against nightly.188)
+  - ScriptHookV current for your game build
+  - LSPDFR plugins (and optionally the lspdfr data folder) user-supplied, third party, not shipped (optional)
+
+INSTALL
+  1. Right-click the zip > Properties > Unblock, then extract it.
+  2. Copy the "scripts" folder into your GTA V folder (next to GTA5.exe). It adds:
+     scripts/RageBridge.dll
+     scripts/RageBridge/RageBridge.ini
+  3. Start story mode.
+
+CONTROLS
+  Ctrl+Alt+P             Open the Rage Bridge menu (go on/off duty, patrol car, equipment, calls, backup)
+  Y                      Accept an incoming callout
+  End                    End the current callout
+  Left Shift             Traffic stop on the car ahead (in a police vehicle)
+  E                      Interact with a ped on foot (ID, questions, frisk, cuff, escort); also on/off duty at a station entrance
+  B                      Backup menu
+  F10                    Onboard computer (people, vehicles, calls, log, system)
+
+UNINSTALL
+  Delete the files above (plus the .log / state files the mod created next to them).
+
+Never use script mods in GTA Online.
+Docs, source and bug reports: https://github.com/martzloffeyden-hub/GTA-RAGE-BRIDGE

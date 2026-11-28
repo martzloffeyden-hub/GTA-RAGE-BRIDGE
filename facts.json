@@ -1,0 +1,86 @@
+{
+  "name": "Rage Bridge V",
+  "repo": "GTA-RAGE-BRIDGE",
+  "assembly": "RageBridge",
+  "category": "law",
+  "tagline": "Run unmodified LSPDFR callout plugins in story mode, without RAGE Plugin Hook",
+  "summary": "Hosts the RAGE Plugin Hook and LSPDFR plugin API inside ScriptHookVDotNet 3, so installed LSPDFR callout plugins load and run in story mode. A small patrol engine provides duty, callouts, pursuits, traffic stops, ped interaction, backup and an onboard computer.",
+  "highlights": [
+    "Loads real LSPDFR and RPH plugin DLLs through AssemblyResolve; the plugin files are never modified",
+    "GameFiber implemented as pooled SHVDN scripts, so GameFiber.Sleep and natives behave like in RPH",
+    "Static IL compatibility check and per-plugin crash isolation (callouts disabled after repeated errors)",
+    "Own patrol engine: callouts, pursuits, traffic stops, frisk/cuff/booking, backup units, scanner audio",
+    "Glass-style HUD and onboard computer drawn with game natives only",
+    "BindCheck tool proves offline that your installed plugins bind to the bridge"
+  ],
+  "how_it_works": "RageBridge.Host is a GTA.Script. It answers AppDomain.AssemblyResolve for 'RagePluginHook' and 'LSPD First Response' with the bridge assembly, so plugin DLLs bind to a clean-room re-implementation of the public API surface (Rage.* and LSPD_First_Response.*). GameFiber runs each fiber on a pooled SHVDN script. NativeFunction is served through the C# dynamic binder onto SHVDN Function.Call. An IL walker checks every member reference of a callout before enabling it. A post-build step patches one C++/CLI signature (NativeString.get_Value modopt) with Mono.Cecil. If the real RAGE Plugin Hook is running, the bridge sleeps.",
+  "controls": [
+    { "keys": "Ctrl+Alt+P", "action": "Open the Rage Bridge menu (go on/off duty, patrol car, equipment, calls, backup)" },
+    { "keys": "Y", "action": "Accept an incoming callout" },
+    { "keys": "End", "action": "End the current callout" },
+    { "keys": "Left Shift", "action": "Traffic stop on the car ahead (in a police vehicle)" },
+    { "keys": "E", "action": "Interact with a ped on foot (ID, questions, frisk, cuff, escort); also on/off duty at a station entrance" },
+    { "keys": "B", "action": "Backup menu" },
+    { "keys": "F10", "action": "Onboard computer (people, vehicles, calls, log, system)" }
+  ],
+  "requirements": [
+    { "name": "ScriptHookVDotNet 3", "version": "3.7.0 nightly (built against nightly.188)", "required": true },
+    { "name": "ScriptHookV", "version": "current for your game build", "required": true },
+    { "name": "LSPDFR plugins (and optionally the lspdfr data folder)", "version": "user-supplied, third party, not shipped", "required": false }
+  ],
+  "config": [
+    { "section": "Touches", "key": "PriseDeService", "default": "P", "description": "Ctrl+Alt + this key opens the Rage Bridge menu" },
+    { "section": "Touches", "key": "Interagir", "default": "E", "description": "Ped interaction / station entrance duty" },
+    { "section": "Touches", "key": "ControleRoutier", "default": "LShiftKey", "description": "Traffic stop key" },
+    { "section": "Touches", "key": "Renforts", "default": "B", "description": "Backup menu key" },
+    { "section": "Touches", "key": "Ordinateur", "default": "F10", "description": "Onboard computer key" },
+    { "section": "Touches", "key": "AccepterAppel", "default": "Y", "description": "Accept a callout" },
+    { "section": "Touches", "key": "TerminerAppel", "default": "End", "description": "End the current callout" },
+    { "section": "Appels", "key": "DelaiMinSecondes", "default": "60", "description": "Minimum delay between automatic callouts (seconds)" },
+    { "section": "Appels", "key": "DelaiMaxSecondes", "default": "150", "description": "Maximum delay between automatic callouts (seconds)" },
+    { "section": "Appels", "key": "DelaiAcceptationSecondes", "default": "15", "description": "Seconds to accept a callout before it expires" },
+    { "section": "Radio", "key": "Volume", "default": "0.85", "description": "Scanner volume" },
+    { "section": "Radio", "key": "FiltreRadio", "default": "true", "description": "Apply a radio band-pass filter to scanner audio" },
+    { "section": "Plugins", "key": "ChargerPluginsLSPDFR", "default": "true", "description": "Load the plugins found in plugins\\LSPDFR" },
+    { "section": "Plugins", "key": "CrashsAvantDesactivation", "default": "6", "description": "Errors after which a plugin is isolated" },
+    { "section": "Plugins", "key": "Desactives", "default": "", "description": "Comma separated plugin or callout names not to load" },
+    { "section": "Service", "key": "BlipsCommissariats", "default": "true", "description": "Show police station blips" },
+    { "section": "Service", "key": "EquipementDeService", "default": "true", "description": "Give duty equipment when going on duty" },
+    { "section": "Renforts", "key": "DureeSecondes", "default": "300", "description": "How long backup units stay (seconds)" },
+    { "section": "Interface", "key": "FlouArrierePlan", "default": "true", "description": "Blur the scene behind the onboard computer (small GPU cost)" }
+  ],
+  "bus": {
+    "publishes": [ { "key": "RageBridge.OnDuty", "type": "bool", "meaning": "True while the player is on duty" } ],
+    "reads": []
+  },
+  "tests": { "count": 58, "bench": "tests/RulesTests.cs", "what": "Pure logic: joaat hashing, native name parsing, INI handling, personas/plates, callout picking, scanner keys, WAV/radio DSP, LSPDFR/StopThePed XML parsing, IL scanner (61 checks when GTAV_DIR points to a game with LSPDFR data)." },
+  "stats": { "cs_lines": 6560, "source_files": 24 },
+  "status": { "level": "loaded", "evidence": "RageBridge.log in the game folder shows a story-mode session (2026-11-28) where the bridge started and loaded the 686 Callouts plugin; only 4 log lines, no errors. BindCheck: 12 installed plugins, 95/95 callouts bind, 7440 methods JIT-compile, 0 gaps." },
+  "compat": { "legacy": "supported", "enhanced_compile": "ok", "enhanced_runtime": "untested" },
+  "player_safety": "While a callout runs, fire and explosion proofs are set on the player and the current car one bit at a time and restored to their previous value; plugins cannot zero the player's or the car's health, and blasts reaching the player are made harmless. Bullets stay real so suspects can fight back.",
+  "limitations": [
+    "Texture drawing from RPH is a no-op (no Direct3D hook)",
+    "Raw native addresses and other RPH internals have no SHVDN equivalent",
+    "Compatibility measured only against the plugin set installed on the author's PC",
+    "Little in-game evidence so far (one short session)"
+  ],
+  "roadmap": [
+    "More in-game testing with a wider plugin set",
+    "Cover more of the LSPDFR API as plugins need it"
+  ],
+  "history": [
+    { "date": "2026-11-16", "event": "Build of the verified RageBridge.dll (BUILD_REPORT dated 2026-11-16)" },
+    { "date": "2026-11-28", "event": "Story-mode session logged: bridge started and loaded a plugin" }
+  ],
+  "human_contributions": [
+    "The project owner set the player-safety rule (plugin hazards never kill the player) and asked for the Shield pattern shared with other mods",
+    "The project owner required that the bridge sleeps when the real RAGE Plugin Hook is running (no double LSPDFR)",
+    "The project owner played the builds on a mid-range laptop, hence the throttled 4 Hz pursuit tick and cheap HUD"
+  ],
+  "source_matched": "build output of E:\\RAGE_BRIDGE_V1 has the same SHA-256 as the installed copy kept in the profile manager's Desactives folder (E216E413...)",
+  "excluded": [
+    "analysis/ (reflection dumps of third-party plugins and LSPDFR) and the offline API scanning tools",
+    "Mono.Cecil.dll (third-party, build-time only: tools/_deps, not committed)",
+    "BACKUP_INSTALL_*, INSTALL/ROLLBACK scripts, French HTML report, compiled output"
+  ]
+}
